@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STATICOGS — Built Different</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Bebas+Neue&family=DM+Mono:ital,wght@0,300;0,400;1,300&family=Archivo+Black&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #080808;
+    --white: #f0ede8;
+    --red: #c8001a;
+    --orange: #e85d00;
+    --steel: #2a2a2a;
+    --mid: #1a1a1a;
+    --muted: #6a6a6a;
+    --accent: #ff3c00;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'DM Mono', monospace;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.6;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 40px;
+    background: linear-gradient(to bottom, rgba(8,8,8,0.95), transparent);
+    backdrop-filter: blur(2px);
+  }
+
+  .nav-logo {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 2rem;
+    letter-spacing: 0.3em;
+    color: var(--white);
+    text-decoration: none;
+  }
+
+  .nav-logo span { color: var(--accent); }
+
+  .nav-links {
+    display: flex;
+    gap: 40px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--accent); }
+
+  /* HERO */
+  .hero {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 80px 60px;
+    position: relative;
+    overflow: hidden;
+    background: var(--black);
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 60% 50% at 70% 40%, rgba(200,0,26,0.12), transparent),
+      radial-gradient(ellipse 40% 60% at 20% 80%, rgba(232,93,0,0.08), transparent);
+  }
+
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(255,60,0,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,60,0,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridShift 20s linear infinite;
+  }
+
+  @keyframes gridShift {
+    0% { transform: translate(0,0); }
+    100% { transform: translate(60px, 60px); }
+  }
+
+  .hero-eyebrow {
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.3s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(6rem, 16vw, 18rem);
+    line-height: 0.85;
+    letter-spacing: -0.02em;
+    position: relative;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.5s forwards;
+  }
+
+  .hero-title .red { color: var(--accent); }
+
+  .hero-title .outline {
+    -webkit-text-stroke: 2px var(--white);
+    color: transparent;
+  }
+
+  .hero-sub {
+    margin-top: 30px;
+    max-width: 500px;
+    font-size: 0.75rem;
+    line-height: 1.8;
+    color: var(--muted);
+    opacity: 0;
+    animation: fadeUp 0.8s 0.7s forwards;
+  }
+
+  .hero-scroll {
+    position: absolute;
+    right: 60px;
+    bottom: 80px;
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+    writing-mode: vertical-rl;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+
+  .hero-scroll::before {
+    content: '';
+    width: 1px;
+    height: 60px;
+    background: var(--accent);
+    animation: scrollLine 1.5s ease-in-out infinite;
+  }
+
+  @keyframes scrollLine {
+    0%, 100% { transform: scaleY(1); opacity: 1; }
+    50% { transform: scaleY(0.3); opacity: 0.3; }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* MARQUEE */
+  .marquee-wrap {
+    border-top: 1px solid rgba(255,60,0,0.3);
+    border-bottom: 1px solid rgba(255,60,0,0.3);
+    padding: 14px 0;
+    overflow: hidden;
+    background: var(--mid);
+  }
+
+  .marquee-track {
+    display: flex;
+    gap: 0;
+    animation: marquee 20s linear infinite;
+    width: max-content;
+  }
+
+  .marquee-item {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.1rem;
+    letter-spacing: 0.3em;
+    padding: 0 40px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .marquee-item span { color: var(--accent); }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* SECTION COMMON */
+  section { padding: 120px 60px; }
+
+  .section-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 15px;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(3rem, 7vw, 7rem);
+    line-height: 0.9;
+    margin-bottom: 60px;
+  }
+
+  /* ABOUT */
+  .about {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+    background: var(--mid);
+    padding: 120px 60px;
+  }
+
+  .about-text p {
+    font-size: 0.85rem;
+    line-height: 2;
+    color: #b0aba4;
+    margin-bottom: 20px;
+  }
+
+  .about-text p strong { color: var(--white); font-style: normal; }
+
+  .about-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+  }
+
+  .stat-box {
+    background: var(--steel);
+    padding: 40px 30px;
+    border-left: 3px solid var(--accent);
+    transition: transform 0.3s;
+  }
+
+  .stat-box:hover { transform: translateY(-4px); }
+
+  .stat-num {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 4rem;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+
+  /* CREW */
+  .crew { background: var(--black); }
+
+  .crew-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+
+  .crew-card {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 3/4;
+    background: var(--steel);
+    cursor: pointer;
+  }
+
+  .crew-card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(40%) contrast(1.1);
+    transition: transform 0.6s ease, filter 0.6s ease;
+  }
+
+  .crew-card:hover .crew-card-img {
+    transform: scale(1.08);
+    filter: grayscale(0%) contrast(1.05);
+  }
+
+  .crew-card-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(8,8,8,0.95) 0%, rgba(8,8,8,0.3) 50%, transparent 100%);
+    transition: opacity 0.3s;
+  }
+
+  .crew-card-info {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 30px;
+    transform: translateY(20px);
+    opacity: 0;
+    transition: all 0.4s ease;
+  }
+
+  .crew-card:hover .crew-card-info {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  .crew-name-static {
+    position: absolute;
+    bottom: 25px;
+    left: 30px;
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.8rem;
+    letter-spacing: 0.05em;
+    transition: opacity 0.3s;
+  }
+
+  .crew-card:hover .crew-name-static { opacity: 0; }
+
+  .crew-name {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 2.2rem;
+    letter-spacing: 0.05em;
+    line-height: 1;
+  }
+
+  .crew-tag {
+    font-size: 0.65rem;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .crew-role {
+    font-size: 0.65rem;
+    color: #8a8a8a;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-top: 8px;
+  }
+
+  .crew-ig {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 15px;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    color: var(--white);
+    text-decoration: none;
+    border-bottom: 1px solid var(--accent);
+    padding-bottom: 2px;
+    transition: color 0.2s;
+  }
+
+  .crew-ig:hover { color: var(--accent); }
+
+  /* NEVAN SPECIAL CARD */
+  .crew-card.nevan {
+    background: repeating-linear-gradient(
+      45deg,
+      var(--steel),
+      var(--steel) 10px,
+      #1f1f1f 10px,
+      #1f1f1f 20px
+    );
+  }
+
+  .nevan-inner {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 40px;
+    background: rgba(8,8,8,0.7);
+  }
+
+  .nevan-emoji {
+    font-size: 4rem;
+    margin-bottom: 20px;
+    filter: grayscale(1);
+  }
+
+  .nevan-name {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 3rem;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 15px;
+  }
+
+  .nevan-desc {
+    font-size: 0.7rem;
+    line-height: 1.8;
+    color: var(--muted);
+    font-style: italic;
+    max-width: 260px;
+  }
+
+  .nevan-tag {
+    margin-top: 20px;
+    display: inline-block;
+    background: rgba(255,60,0,0.1);
+    border: 1px solid rgba(255,60,0,0.3);
+    color: var(--accent);
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    padding: 6px 16px;
+    text-transform: uppercase;
+  }
+
+  /* INSTAGRAM FEED PLACEHOLDER */
+  .insta-section {
+    background: var(--mid);
+    padding: 120px 60px;
+  }
+
+  .insta-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+  }
+
+  .insta-tile {
+    aspect-ratio: 1;
+    background: var(--steel);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .insta-tile-inner {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1rem;
+    color: var(--muted);
+    letter-spacing: 0.2em;
+    transition: all 0.3s;
+  }
+
+  .insta-tile::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,60,0,0.15);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .insta-tile:hover::after { opacity: 1; }
+
+  .insta-tile:nth-child(odd) { background: #232323; }
+
+  /* BUILD TYPES */
+  .builds { background: var(--black); }
+
+  .builds-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+
+  .build-item {
+    background: var(--mid);
+    padding: 50px 40px;
+    border-top: 3px solid transparent;
+    transition: all 0.4s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .build-item::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,60,0,0.05), transparent);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  .build-item:hover {
+    border-top-color: var(--accent);
+  }
+
+  .build-item:hover::before { opacity: 1; }
+
+  .build-num {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 5rem;
+    line-height: 1;
+    color: rgba(255,255,255,0.05);
+    margin-bottom: 20px;
+    transition: color 0.4s;
+  }
+
+  .build-item:hover .build-num { color: rgba(255,60,0,0.15); }
+
+  .build-name {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 2.2rem;
+    letter-spacing: 0.05em;
+    margin-bottom: 15px;
+  }
+
+  .build-desc {
+    font-size: 0.7rem;
+    line-height: 1.9;
+    color: var(--muted);
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--mid);
+    padding: 80px 60px 40px;
+    border-top: 1px solid var(--steel);
+  }
+
+  .footer-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 60px;
+  }
+
+  .footer-logo {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 5rem;
+    letter-spacing: 0.1em;
+    line-height: 1;
+    color: var(--white);
+  }
+
+  .footer-logo span { color: var(--accent); }
+
+  .footer-tagline {
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-top: 10px;
+  }
+
+  .footer-links {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .footer-link {
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .footer-link::before {
+    content: '→';
+    color: var(--accent);
+    font-size: 0.8rem;
+  }
+
+  .footer-link:hover { color: var(--accent); }
+
+  .footer-bottom {
+    padding-top: 40px;
+    border-top: 1px solid var(--steel);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footer-copy {
+    font-size: 0.6rem;
+    color: #444;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  /* DIVIDER LINE */
+  .divider {
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--accent), transparent);
+    margin: 0 60px;
+    opacity: 0.4;
+  }
+
+  /* RED DOT */
+  .dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    margin-right: 10px;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.7); }
+  }
+
+  /* PHOTO PLACEHOLDER for crew */
+  .photo-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--steel);
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    gap: 10px;
+  }
+
+  .photo-placeholder svg {
+    opacity: 0.3;
+    width: 50px;
+    height: 50px;
+  }
+
+  /* Mobile */
+  @media (max-width: 900px) {
+    nav { padding: 20px; }
+    .nav-links { display: none; }
+    section, .about, .insta-section, .builds, footer { padding: 80px 20px; }
+    .hero { padding: 80px 20px; }
+    .about { grid-template-columns: 1fr; gap: 40px; }
+    .crew-grid { grid-template-columns: 1fr 1fr; }
+    .builds-grid { grid-template-columns: 1fr; }
+    .insta-grid { grid-template-columns: repeat(2, 1fr); }
+    .footer-top { flex-direction: column; gap: 40px; }
+    .hero-scroll { display: none; }
+  }
+
+  @media (max-width: 600px) {
+    .crew-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">STATIC<span>OGS</span></a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#crew">The Crew</a></li>
+    <li><a href="#builds">Builds</a></li>
+    <li><a href="#connect">Connect</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <p class="hero-eyebrow"><span class="dot"></span>EST. 2020 — TENNESSEE & BEYOND</p>
+  <h1 class="hero-title">
+    <span class="red">STA</span>TIC<br>
+    <span class="outline">OGS</span>
+  </h1>
+  <p class="hero-sub">
+    Drift hard. Sit low. Stay static.<br>
+    A group of builders who don't just talk about cars — they build them, slam them, and let 'em rip. This is the culture. This is the crew.
+  </p>
+  <div class="hero-scroll">Scroll</div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span class="marquee-item">DRIFT <span>✦</span></span>
+    <span class="marquee-item">STATIC <span>✦</span></span>
+    <span class="marquee-item">STANCE <span>✦</span></span>
+    <span class="marquee-item">BUILT NOT BOUGHT <span>✦</span></span>
+    <span class="marquee-item">STATICOGS <span>✦</span></span>
+    <span class="marquee-item">SIT LOW OR GO HOME <span>✦</span></span>
+    <span class="marquee-item">REAL BUILDS ONLY <span>✦</span></span>
+    <span class="marquee-item">DRIFT <span>✦</span></span>
+    <span class="marquee-item">STATIC <span>✦</span></span>
+    <span class="marquee-item">STANCE <span>✦</span></span>
+    <span class="marquee-item">BUILT NOT BOUGHT <span>✦</span></span>
+    <span class="marquee-item">STATICOGS <span>✦</span></span>
+    <span class="marquee-item">SIT LOW OR GO HOME <span>✦</span></span>
+    <span class="marquee-item">REAL BUILDS ONLY <span>✦</span></span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<div class="about" id="about">
+  <div class="about-text">
+    <p class="section-label">// Who We Are</p>
+    <h2 class="section-title">Built<br>Different.</h2>
+    <p>StaticOGs isn't a club — it's a <strong>mentality</strong>. A squad of guys who pour blood, sweat, and sleepless nights into their machines because they love the craft, the culture, and the community around it.</p>
+    <p>From Tennessee to wherever the road takes us — <strong>drift builds, static setups, stance cars, and everything in between</strong>. If it's low, loud, or sideways, we're into it.</p>
+    <p>We don't just show up to car meets. We <strong>are</strong> the car meet.</p>
+  </div>
+  <div class="about-stats">
+    <div class="stat-box">
+      <div class="stat-num">5</div>
+      <div class="stat-label">Builders</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num">0</div>
+      <div class="stat-label">Excuses</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num">∞</div>
+      <div class="stat-label">Builds</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num">1</div>
+      <div class="stat-label">Nevan (does nothing)</div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- CREW -->
+<section class="crew" id="crew">
+  <p class="section-label">// The Crew</p>
+  <h2 class="section-title">Meet The<br>OGs.</h2>
+
+  <div class="crew-grid">
+
+    <!-- Carson -->
+    <div class="crew-card">
+      <div class="photo-placeholder">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+        <span>Carson's IG Photo</span>
+      </div>
+      <div class="crew-card-overlay"></div>
+      <div class="crew-name-static">CARSON</div>
+      <div class="crew-card-info">
+        <span class="crew-tag">@carson.westtt</span>
+        <div class="crew-name">Carson West</div>
+        <div class="crew-role">Drift / Build</div>
+        <a class="crew-ig" href="https://www.instagram.com/carson.westtt" target="_blank">
+          → Follow on Instagram
+        </a>
+      </div>
+    </div>
+
+    <!-- Farris -->
+    <div class="crew-card">
+      <div class="photo-placeholder">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+        <span>Farris's IG Photo</span>
+      </div>
+      <div class="crew-card-overlay"></div>
+      <div class="crew-name-static">FARRIS</div>
+      <div class="crew-card-info">
+        <span class="crew-tag">@615_farris</span>
+        <div class="crew-name">615 Farris</div>
+        <div class="crew-role">Static / Stance</div>
+        <a class="crew-ig" href="https://www.instagram.com/615_farris" target="_blank">
+          → Follow on Instagram
+        </a>
+      </div>
+    </div>
+
+    <!-- Matt -->
+    <div class="crew-card">
+      <div class="photo-placeholder">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+        <span>Matt's IG Photo</span>
+      </div>
+      <div class="crew-card-overlay"></div>
+      <div class="crew-name-static">MATT</div>
+      <div class="crew-card-info">
+        <span class="crew-tag">@m54matt</span>
+        <div class="crew-name">M54 Matt</div>
+        <div class="crew-role">Euro / Build</div>
+        <a class="crew-ig" href="https://www.instagram.com/m54matt" target="_blank">
+          → Follow on Instagram
+        </a>
+      </div>
+    </div>
+
+    <!-- Landon -->
+    <div class="crew-card">
+      <div class="photo-placeholder">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+        <span>Landon's IG Photo</span>
+      </div>
+      <div class="crew-card-overlay"></div>
+      <div class="crew-name-static">LANDON</div>
+      <div class="crew-card-info">
+        <span class="crew-tag">@landon_solorzano</span>
+        <div class="crew-name">Landon Solorzano</div>
+        <div class="crew-role">Stance / Drift</div>
+        <a class="crew-ig" href="https://www.instagram.com/landon_solorzano" target="_blank">
+          → Follow on Instagram
+        </a>
+      </div>
+    </div>
+
+    <!-- Myran -->
+    <div class="crew-card">
+      <div class="photo-placeholder">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+        <span>Myran's IG Photo</span>
+      </div>
+      <div class="crew-card-overlay"></div>
+      <div class="crew-name-static">MYRAN</div>
+      <div class="crew-card-info">
+        <span class="crew-tag">@615myran</span>
+        <div class="crew-name">615 Myran</div>
+        <div class="crew-role">Build / Everything</div>
+        <a class="crew-ig" href="https://www.instagram.com/615myran" target="_blank">
+          → Follow on Instagram
+        </a>
+      </div>
+    </div>
+
+    <!-- NEVAN -->
+    <div class="crew-card nevan">
+      <div class="nevan-inner">
+        <div class="nevan-emoji">👀</div>
+        <div class="nevan-name">NEVAN</div>
+        <p class="nevan-desc">
+          He don't do nothing but watch his friends live his dream.
+        </p>
+        <span class="nevan-tag">Professional Spectator</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- BUILDS -->
+<section class="builds" id="builds">
+  <p class="section-label">// What We Build</p>
+  <h2 class="section-title">The Style.<br>The Culture.</h2>
+  <div class="builds-grid">
+    <div class="build-item">
+      <div class="build-num">01</div>
+      <div class="build-name">Drift Builds</div>
+      <p class="build-desc">Rear wheel power, angle kits, and the kind of setups that leave tire marks and memories. If it ain't sliding, it ain't trying.</p>
+    </div>
+    <div class="build-item">
+      <div class="build-num">02</div>
+      <div class="build-name">Static Setups</div>
+      <p class="build-desc">No bags. No shortcuts. Ground clearance is a suggestion, not a requirement. Slammed on coils and committed to the look.</p>
+    </div>
+    <div class="build-item">
+      <div class="build-num">03</div>
+      <div class="build-name">Stance Cars</div>
+      <p class="build-desc">Fitment, camber, and the obsession with getting the wheel-to-fender gap perfect. Stanced out and turning heads at every meet.</p>
+    </div>
+  </div>
+</section>
+
+<!-- INSTAGRAM -->
+<section class="insta-section" id="connect">
+  <p class="section-label">// Follow The Build</p>
+  <h2 class="section-title">Find Us<br>On IG.</h2>
+  <div class="insta-grid">
+    <a class="insta-tile" href="https://www.instagram.com/carson.westtt" target="_blank">
+      <div class="insta-tile-inner">@carson.westtt</div>
+    </a>
+    <a class="insta-tile" href="https://www.instagram.com/615_farris" target="_blank">
+      <div class="insta-tile-inner">@615_farris</div>
+    </a>
+    <a class="insta-tile" href="https://www.instagram.com/m54matt" target="_blank">
+      <div class="insta-tile-inner">@m54matt</div>
+    </a>
+    <a class="insta-tile" href="https://www.instagram.com/landon_solorzano" target="_blank">
+      <div class="insta-tile-inner">@landon_solorzano</div>
+    </a>
+    <a class="insta-tile" href="https://www.instagram.com/615myran" target="_blank">
+      <div class="insta-tile-inner">@615myran</div>
+    </a>
+    <div class="insta-tile" style="cursor:default;">
+      <div class="insta-tile-inner" style="color:#333;">@nevan<br><span style="font-size:0.5rem;color:#333">still watching</span></div>
+    </div>
+    <div class="insta-tile" style="cursor:default;">
+      <div class="insta-tile-inner" style="flex-direction:column; font-family:'Bebas Neue'; font-size:2.5rem; color:rgba(255,60,0,0.2); letter-spacing:0.2em;">STATIC<span style="color:rgba(255,60,0,0.4)">OGS</span></div>
+    </div>
+    <div class="insta-tile" style="cursor:default;">
+      <div class="insta-tile-inner" style="font-size:0.55rem; color:#333; text-align:center; line-height:2; letter-spacing:0.3em;">SIT LOW<br>OR<br>GO HOME</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-logo">STATIC<span>OGS</span></div>
+      <div class="footer-tagline">Drift. Static. Stance. All day.</div>
+    </div>
+    <div class="footer-links">
+      <a class="footer-link" href="https://www.instagram.com/carson.westtt" target="_blank">Carson — @carson.westtt</a>
+      <a class="footer-link" href="https://www.instagram.com/615_farris" target="_blank">Farris — @615_farris</a>
+      <a class="footer-link" href="https://www.instagram.com/m54matt" target="_blank">Matt — @m54matt</a>
+      <a class="footer-link" href="https://www.instagram.com/landon_solorzano" target="_blank">Landon — @landon_solorzano</a>
+      <a class="footer-link" href="https://www.instagram.com/615myran" target="_blank">Myran — @615myran</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span class="footer-copy">© 2025 StaticOGs — Built Different</span>
+    <span class="footer-copy">Tennessee & Everywhere</span>
+  </div>
+</footer>
+
+<script>
+  // Scroll-triggered fade-ins
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.crew-card, .build-item, .stat-box, .insta-tile').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(30px)';
+    el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+    observer.observe(el);
+  });
+
+  // Stagger crew cards
+  document.querySelectorAll('.crew-card').forEach((el, i) => {
+    el.style.transitionDelay = `${i * 0.08}s`;
+  });
+
+  document.querySelectorAll('.build-item').forEach((el, i) => {
+    el.style.transitionDelay = `${i * 0.1}s`;
+  });
+
+  document.querySelectorAll('.insta-tile').forEach((el, i) => {
+    el.style.transitionDelay = `${i * 0.06}s`;
+  });
+</script>
+
+</body>
+</html>
